@@ -1485,6 +1485,11 @@ class PgClient::Impl : public BigDataFetcher {
             << ", timestamp_micros=" << timestamp_micros;
   }
 
+  void UpdateYsqlCdcWalToVwalLatency(const std::string& stream_id, uint64_t latency_micros) {
+    VLOG(2) << "UpdateYsqlCdcWalToVwalLatency: stream_id=" << stream_id
+            << ", latency_micros=" << latency_micros;
+  }
+
  private:
   std::string LogPrefix() const {
     return Format("Session id $0: ", session_id_);
@@ -2009,6 +2014,10 @@ void PgClient::UpdateYsqlWalSenderBatchSize(const std::string& stream_id, uint32
 
 void PgClient::UpdateYsqlWalSenderLastBatchTimestamp(const std::string& stream_id, uint64_t timestamp_micros) {
   impl_->UpdateYsqlWalSenderLastBatchTimestamp(stream_id, timestamp_micros);
+}
+
+void PgClient::UpdateYsqlCdcWalToVwalLatency(const std::string& stream_id, uint64_t latency_micros) {
+  impl_->UpdateYsqlCdcWalToVwalLatency(stream_id, latency_micros);
 }
 
 }  // namespace yb::pggate

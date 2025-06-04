@@ -3186,6 +3186,10 @@ void YBCPgUpdateYsqlWalSenderLastBatchTimestamp(const char *stream_id, uint64_t 
   pgapi->UpdateYsqlWalSenderLastBatchTimestamp(std::string(stream_id), timestamp_micros);
 }
 
+void YBCPgUpdateYsqlCdcWalToVwalLatency(const char *stream_id, uint64_t latency_micros) {
+  pgapi->UpdateYsqlCdcWalToVwalLatency(std::string(stream_id), latency_micros);
+}
+
 } // extern "C"
 
 } // namespace yb::pggate

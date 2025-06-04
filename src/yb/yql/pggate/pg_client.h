@@ -261,6 +261,7 @@ class PgClient {
   void UpdateYsqlWalSenderSocketTime(const std::string& stream_id, uint64_t time_micros);
   void UpdateYsqlWalSenderBatchSize(const std::string& stream_id, uint32_t batch_size);
   void UpdateYsqlWalSenderLastBatchTimestamp(const std::string& stream_id, uint64_t timestamp_micros);
+  void UpdateYsqlCdcWalToVwalLatency(const std::string& stream_id, uint64_t latency_micros);
 
   Result<cdc::UpdatePublicationTableListResponsePB> UpdatePublicationTableList(
     const std::string& stream_id, const std::vector<PgObjectId>& table_ids);

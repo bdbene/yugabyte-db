@@ -185,6 +185,12 @@ METRIC_DEFINE_gauge_uint64(cdcsdk, ysql_walsender_last_batch_timestamp,
     "Timestamp when the last batch was processed",
     {0 /* zero means we don't expose it as counter */, yb::AggregationFunction::kMax});
 
+METRIC_DEFINE_histogram(cdcsdk, ysql_cdc_wal_to_vwal_latency_micros,
+    "YSQL CDC WAL to Virtual WAL Latency",
+    yb::MetricUnit::kMicroseconds,
+    "Time from WAL commit to Virtual WAL availability via CDC service",
+    60000000LU, 2);
+
 // CDC Server Metrics
 METRIC_DEFINE_counter(server, cdc_rpc_proxy_count, "CDC Rpc Proxy Count", yb::MetricUnit::kRequests,
   "Number of CDC GetChanges requests that required proxy forwarding");
@@ -241,6 +247,7 @@ CDCSDKTabletMetrics::CDCSDKTabletMetrics(const scoped_refptr<MetricEntity>& enti
       MINIT(ysql_walsender_socket_time_micros),
       GINIT(ysql_walsender_current_batch_size),
       GINIT(ysql_walsender_last_batch_timestamp),
+      MINIT(ysql_cdc_wal_to_vwal_latency_micros),
       entity_(entity) {}
 
 void CDCSDKTabletMetrics::ClearMetrics() {
@@ -258,6 +265,7 @@ void CDCSDKTabletMetrics::ClearMetrics() {
   ysql_walsender_socket_time_micros.reset();
   ysql_walsender_current_batch_size->set_value(0);
   ysql_walsender_last_batch_timestamp->set_value(0);
+  ysql_cdc_wal_to_vwal_latency_micros.reset();
 }
 
 Result<std::string> CDCSDKTabletMetrics::TEST_GetAttribute(const std::string& key) const {

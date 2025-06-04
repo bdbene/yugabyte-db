@@ -1025,6 +1025,7 @@ void YBCPgUpdateYsqlWalSenderReorderBufferTime(const char *stream_id, uint64_t t
 void YBCPgUpdateYsqlWalSenderSocketTime(const char *stream_id, uint64_t time_micros);
 void YBCPgUpdateYsqlWalSenderBatchSize(const char *stream_id, uint32_t batch_size);
 void YBCPgUpdateYsqlWalSenderLastBatchTimestamp(const char *stream_id, uint64_t timestamp_micros);
+void YBCPgUpdateYsqlCdcWalToVwalLatency(const char *stream_id, uint64_t latency_micros);
 
 #ifdef __cplusplus
 }  // extern "C"

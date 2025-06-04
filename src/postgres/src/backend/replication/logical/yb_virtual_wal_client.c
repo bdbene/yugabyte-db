@@ -347,7 +347,23 @@ YBCReadRecord(XLogReaderState *state, List *publication_names, char **errormsg)
 		YBCGetCDCConsistentChanges(MyReplicationSlot->data.yb_stream_id,
 								   &cached_records, &GetDynamicTypeEntity);
 
+		/* Calculate and report WAL-to-VWAL latency for each record in the batch */
+		if (cached_records && cached_records->row_count > 0 &&
+			MyReplicationSlot && MyReplicationSlot->stream_id)
+		{
+			uint64_t current_time_micros = (uint64_t)GetCurrentTimestamp() / 1000; /* Convert to microseconds */
+
+			for (int i = 0; i < cached_records->row_count; i++)
+			{
+				YbVirtualWalRecord *rec = &cached_records->rows[i];
+				/* Calculate latency from commit time to now */
+				uint64_t wal_to_vwal_latency_micros = current_time_micros - rec->commit_time;
+				YBCUpdateYsqlCdcWalToVwalLatency(MyReplicationSlot->stream_id, wal_to_vwal_latency_micros);
+			}
+		}
+
 		cached_records_last_sent_row_idx = 0;
+
 		YbWalSndTotalTimeInYBDecodeMicros = 0;
 		YbWalSndTotalTimeInReorderBufferMicros = 0;
 		YbWalSndTotalTimeInSendingMicros = 0;

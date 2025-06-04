@@ -124,6 +124,8 @@ class CDCSDKTabletMetrics {
   scoped_refptr<AtomicGauge<uint32_t>> ysql_walsender_current_batch_size;
   // Timestamp when the last batch was processed
   scoped_refptr<AtomicGauge<uint64_t>> ysql_walsender_last_batch_timestamp;
+  // Time from WAL commit to Virtual WAL availability via CDC service
+  scoped_refptr<Histogram> ysql_cdc_wal_to_vwal_latency_micros;
 
   Result<std::string> TEST_GetAttribute(const std::string& key) const;
 

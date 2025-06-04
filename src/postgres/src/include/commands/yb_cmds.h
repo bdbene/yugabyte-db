@@ -169,3 +169,4 @@ extern void YBCUpdateYsqlWalSenderReorderBufferTime(const char *stream_id, uint6
 extern void YBCUpdateYsqlWalSenderSocketTime(const char *stream_id, uint64_t time_micros);
 extern void YBCUpdateYsqlWalSenderBatchSize(const char *stream_id, uint32_t batch_size);
 extern void YBCUpdateYsqlWalSenderLastBatchTimestamp(const char *stream_id, uint64_t timestamp_micros);
+extern void YBCUpdateYsqlCdcWalToVwalLatency(const char *stream_id, uint64_t latency_micros);

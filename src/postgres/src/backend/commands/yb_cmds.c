@@ -2400,3 +2400,15 @@ YBCDropColumn(Relation rel, AttrNumber attnum)
 		HandleYBStatus(YBCPgExecAlterTable(handle));
 	}
 }
+
+void
+YBCUpdateYsqlWalSenderLastBatchTimestamp(const char *stream_id, uint64_t timestamp_micros)
+{
+	YBCPgUpdateYsqlWalSenderLastBatchTimestamp(stream_id, timestamp_micros);
+}
+
+void
+YBCUpdateYsqlCdcWalToVwalLatency(const char *stream_id, uint64_t latency_micros)
+{
+	YBCPgUpdateYsqlCdcWalToVwalLatency(stream_id, latency_micros);
+}

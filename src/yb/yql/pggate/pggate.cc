@@ -2389,4 +2389,8 @@ void PgApiImpl::UpdateYsqlWalSenderLastBatchTimestamp(const std::string& stream_
   pg_session_->pg_client().UpdateYsqlWalSenderLastBatchTimestamp(stream_id, timestamp_micros);
 }
 
+void PgApiImpl::UpdateYsqlCdcWalToVwalLatency(const std::string& stream_id, uint64_t latency_micros) {
+  pg_session_->pg_client().UpdateYsqlCdcWalToVwalLatency(stream_id, latency_micros);
+}
+
 } // namespace yb::pggate
