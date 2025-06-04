@@ -148,6 +148,43 @@ METRIC_DEFINE_gauge_uint64(cdcsdk, cdcsdk_flush_lag, "CDCSDK flush Lag",
     "Lag between last committed record in the WAL and the replication slot's restart time.",
     {0 /* zero means we don't expose it as counter */, yb::AggregationFunction::kMax});
 
+// YSQL Virtual WAL performance metrics
+METRIC_DEFINE_histogram(cdcsdk, ysql_walsender_batch_processing_time_micros,
+    "YSQL Virtual WAL Batch Processing Time",
+    yb::MetricUnit::kMicroseconds,
+    "Total time to process and send a Virtual WAL batch to CDC client",
+    60000000LU, 2);
+
+METRIC_DEFINE_histogram(cdcsdk, ysql_walsender_yb_decode_time_micros,
+    "YSQL Virtual WAL YB Decode Time",
+    yb::MetricUnit::kMicroseconds,
+    "Time spent converting protobuf records to logical decoding tuples",
+    60000000LU, 2);
+
+METRIC_DEFINE_histogram(cdcsdk, ysql_walsender_reorder_buffer_time_micros,
+    "YSQL Virtual WAL Reorder Buffer Time",
+    yb::MetricUnit::kMicroseconds,
+    "Time spent in reorder buffer operations",
+    60000000LU, 2);
+
+METRIC_DEFINE_histogram(cdcsdk, ysql_walsender_socket_time_micros,
+    "YSQL Virtual WAL Socket Write Time",
+    yb::MetricUnit::kMicroseconds,
+    "Time spent writing data to client socket",
+    60000000LU, 2);
+
+METRIC_DEFINE_gauge_uint32(cdcsdk, ysql_walsender_current_batch_size,
+    "YSQL Virtual WAL Current Batch Size",
+    yb::MetricUnit::kUnits,
+    "Number of records in the current processed batch",
+    {0 /* zero means we don't expose it as counter */, yb::AggregationFunction::kMax});
+
+METRIC_DEFINE_gauge_uint64(cdcsdk, ysql_walsender_last_batch_timestamp,
+    "YSQL Virtual WAL Last Batch Timestamp",
+    yb::MetricUnit::kMicroseconds,
+    "Timestamp when the last batch was processed",
+    {0 /* zero means we don't expose it as counter */, yb::AggregationFunction::kMax});
+
 // CDC Server Metrics
 METRIC_DEFINE_counter(server, cdc_rpc_proxy_count, "CDC Rpc Proxy Count", yb::MetricUnit::kRequests,
   "Number of CDC GetChanges requests that required proxy forwarding");
@@ -198,6 +235,12 @@ CDCSDKTabletMetrics::CDCSDKTabletMetrics(const scoped_refptr<MetricEntity>& enti
       GINIT(cdcsdk_expiry_time_ms),
       GINIT(cdcsdk_last_sent_physicaltime),
       GINIT(cdcsdk_flush_lag),
+      MINIT(ysql_walsender_batch_processing_time_micros),
+      MINIT(ysql_walsender_yb_decode_time_micros),
+      MINIT(ysql_walsender_reorder_buffer_time_micros),
+      MINIT(ysql_walsender_socket_time_micros),
+      GINIT(ysql_walsender_current_batch_size),
+      GINIT(ysql_walsender_last_batch_timestamp),
       entity_(entity) {}
 
 void CDCSDKTabletMetrics::ClearMetrics() {
@@ -207,6 +250,14 @@ void CDCSDKTabletMetrics::ClearMetrics() {
   cdcsdk_expiry_time_ms->set_value(0);
   cdcsdk_last_sent_physicaltime->set_value(0);
   cdcsdk_flush_lag->set_value(0);
+
+  // Reset YSQL Virtual WAL metrics
+  ysql_walsender_batch_processing_time_micros.reset();
+  ysql_walsender_yb_decode_time_micros.reset();
+  ysql_walsender_reorder_buffer_time_micros.reset();
+  ysql_walsender_socket_time_micros.reset();
+  ysql_walsender_current_batch_size->set_value(0);
+  ysql_walsender_last_batch_timestamp->set_value(0);
 }
 
 Result<std::string> CDCSDKTabletMetrics::TEST_GetAttribute(const std::string& key) const {

@@ -161,3 +161,11 @@ extern void YBCUpdateAndPersistLSN(const char *stream_id,
 extern void YBCDropColumn(Relation rel, AttrNumber attnum);
 
 extern void YBCGetLagMetrics(const char *stream_id, int64_t *lag_metric);
+
+// YSQL Virtual WAL performance metrics interface functions
+extern void YBCUpdateYsqlWalSenderBatchProcessingTime(const char *stream_id, uint64_t time_micros);
+extern void YBCUpdateYsqlWalSenderYbDecodeTime(const char *stream_id, uint64_t time_micros);
+extern void YBCUpdateYsqlWalSenderReorderBufferTime(const char *stream_id, uint64_t time_micros);
+extern void YBCUpdateYsqlWalSenderSocketTime(const char *stream_id, uint64_t time_micros);
+extern void YBCUpdateYsqlWalSenderBatchSize(const char *stream_id, uint32_t batch_size);
+extern void YBCUpdateYsqlWalSenderLastBatchTimestamp(const char *stream_id, uint64_t timestamp_micros);

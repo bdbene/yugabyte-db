@@ -2360,4 +2360,33 @@ bool PgApiImpl::HasExportedSnapshots() const { return pg_txn_manager_->has_expor
 
 void PgApiImpl::ClearExportedTxnSnapshots() { pg_txn_manager_->ClearExportedTxnSnapshots(); }
 
+Result<cdc::GetLagMetricsResponsePB> PgApiImpl::GetLagMetrics(
+    const std::string& stream_id, int64_t* lag_metric) {
+  return pg_session_->pg_client().GetLagMetrics(stream_id, lag_metric);
+}
+
+void PgApiImpl::UpdateYsqlWalSenderBatchProcessingTime(const std::string& stream_id, uint64_t time_micros) {
+  pg_session_->pg_client().UpdateYsqlWalSenderBatchProcessingTime(stream_id, time_micros);
+}
+
+void PgApiImpl::UpdateYsqlWalSenderYbDecodeTime(const std::string& stream_id, uint64_t time_micros) {
+  pg_session_->pg_client().UpdateYsqlWalSenderYbDecodeTime(stream_id, time_micros);
+}
+
+void PgApiImpl::UpdateYsqlWalSenderReorderBufferTime(const std::string& stream_id, uint64_t time_micros) {
+  pg_session_->pg_client().UpdateYsqlWalSenderReorderBufferTime(stream_id, time_micros);
+}
+
+void PgApiImpl::UpdateYsqlWalSenderSocketTime(const std::string& stream_id, uint64_t time_micros) {
+  pg_session_->pg_client().UpdateYsqlWalSenderSocketTime(stream_id, time_micros);
+}
+
+void PgApiImpl::UpdateYsqlWalSenderBatchSize(const std::string& stream_id, uint32_t batch_size) {
+  pg_session_->pg_client().UpdateYsqlWalSenderBatchSize(stream_id, batch_size);
+}
+
+void PgApiImpl::UpdateYsqlWalSenderLastBatchTimestamp(const std::string& stream_id, uint64_t timestamp_micros) {
+  pg_session_->pg_client().UpdateYsqlWalSenderLastBatchTimestamp(stream_id, timestamp_micros);
+}
+
 } // namespace yb::pggate

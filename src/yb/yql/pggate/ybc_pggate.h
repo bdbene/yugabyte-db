@@ -1018,6 +1018,14 @@ YbcStatus YBCAcquireObjectLock(YbcObjectLockId lock_id, YbcObjectLockMode mode);
 // and YsqlUpgrade. This will return false after the AutoFlag Finalize step.
 bool YBCPgYsqlMajorVersionUpgradeInProgress();
 
+// YSQL Virtual WAL performance metrics interface functions
+void YBCPgUpdateYsqlWalSenderBatchProcessingTime(const char *stream_id, uint64_t time_micros);
+void YBCPgUpdateYsqlWalSenderYbDecodeTime(const char *stream_id, uint64_t time_micros);
+void YBCPgUpdateYsqlWalSenderReorderBufferTime(const char *stream_id, uint64_t time_micros);
+void YBCPgUpdateYsqlWalSenderSocketTime(const char *stream_id, uint64_t time_micros);
+void YBCPgUpdateYsqlWalSenderBatchSize(const char *stream_id, uint32_t batch_size);
+void YBCPgUpdateYsqlWalSenderLastBatchTimestamp(const char *stream_id, uint64_t timestamp_micros);
+
 #ifdef __cplusplus
 }  // extern "C"
 #endif

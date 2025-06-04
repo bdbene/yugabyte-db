@@ -421,10 +421,28 @@ PreProcessBeforeFetchingNextBatch()
 			 "yb_decode: %" PRIu64 " us, "
 			 "reorder buffer: %" PRIu64 " us, "
 			 "socket: %" PRIu64 " us.",
-			 (cached_records) ? cached_records->row_count : 0,
+			 yb_last_batch_size,
 			 YbWalSndTotalTimeInYBDecodeMicros,
 			 YbWalSndTotalTimeInReorderBufferMicros,
 			 YbWalSndTotalTimeInSendingMicros);
+
+		/* Update performance metrics */
+		uint64_t total_batch_time_micros = secs * USECS_PER_SEC + microsecs;
+		if (MyReplicationSlot && MyReplicationSlot->stream_id)
+		{
+			YBCUpdateYsqlWalSenderBatchProcessingTime(MyReplicationSlot->stream_id, total_batch_time_micros);
+			YBCUpdateYsqlWalSenderYbDecodeTime(MyReplicationSlot->stream_id, YbWalSndTotalTimeInYBDecodeMicros);
+			YBCUpdateYsqlWalSenderReorderBufferTime(MyReplicationSlot->stream_id, YbWalSndTotalTimeInReorderBufferMicros);
+			YBCUpdateYsqlWalSenderSocketTime(MyReplicationSlot->stream_id, YbWalSndTotalTimeInSendingMicros);
+			YBCUpdateYsqlWalSenderBatchSize(MyReplicationSlot->stream_id, yb_last_batch_size);
+			YBCUpdateYsqlWalSenderLastBatchTimestamp(MyReplicationSlot->stream_id,
+				(uint64_t)GetCurrentTimestamp() / 1000); /* Convert to microseconds */
+		}
+
+		/* Reset the timers for the next batch. */
+		YbWalSndTotalTimeInYBDecodeMicros = 0;
+		YbWalSndTotalTimeInReorderBufferMicros = 0;
+		YbWalSndTotalTimeInSendingMicros = 0;
 	}
 
 	/* We no longer need the earlier record batch. */

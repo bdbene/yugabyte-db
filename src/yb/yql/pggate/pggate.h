@@ -817,7 +817,15 @@ class PgApiImpl {
       const std::string& stream_id);
 
   Result<cdc::GetLagMetricsResponsePB> GetLagMetrics(
-      const std::string& stream_id, int64_t *lag_metric);
+      const std::string& stream_id, int64_t* lag_metric);
+
+  // YSQL Virtual WAL performance metrics update methods
+  void UpdateYsqlWalSenderBatchProcessingTime(const std::string& stream_id, uint64_t time_micros);
+  void UpdateYsqlWalSenderYbDecodeTime(const std::string& stream_id, uint64_t time_micros);
+  void UpdateYsqlWalSenderReorderBufferTime(const std::string& stream_id, uint64_t time_micros);
+  void UpdateYsqlWalSenderSocketTime(const std::string& stream_id, uint64_t time_micros);
+  void UpdateYsqlWalSenderBatchSize(const std::string& stream_id, uint32_t batch_size);
+  void UpdateYsqlWalSenderLastBatchTimestamp(const std::string& stream_id, uint64_t timestamp_micros);
 
   Result<cdc::UpdateAndPersistLSNResponsePB> UpdateAndPersistLSN(
       const std::string& stream_id, YbcPgXLogRecPtr restart_lsn, YbcPgXLogRecPtr confirmed_flush);

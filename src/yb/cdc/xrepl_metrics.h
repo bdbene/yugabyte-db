@@ -44,6 +44,7 @@ class Counter;
 template <class T>
 class AtomicGauge;
 class EventStats;
+class Histogram;
 class MetricEntity;
 
 namespace xrepl {
@@ -109,6 +110,20 @@ class CDCSDKTabletMetrics {
   scoped_refptr<AtomicGauge<uint64_t>> cdcsdk_last_sent_physicaltime;
   // Lag between last committed record in the WAL and replication slot's restart time.
   scoped_refptr<AtomicGauge<uint64_t>> cdcsdk_flush_lag;
+
+  // YSQL Virtual WAL performance metrics
+  // Total time to process and send a Virtual WAL batch to CDC client
+  scoped_refptr<Histogram> ysql_walsender_batch_processing_time_micros;
+  // Time spent converting protobuf records to logical decoding tuples
+  scoped_refptr<Histogram> ysql_walsender_yb_decode_time_micros;
+  // Time spent in reorder buffer operations
+  scoped_refptr<Histogram> ysql_walsender_reorder_buffer_time_micros;
+  // Time spent writing data to client socket
+  scoped_refptr<Histogram> ysql_walsender_socket_time_micros;
+  // Number of records in the current processed batch
+  scoped_refptr<AtomicGauge<uint32_t>> ysql_walsender_current_batch_size;
+  // Timestamp when the last batch was processed
+  scoped_refptr<AtomicGauge<uint64_t>> ysql_walsender_last_batch_timestamp;
 
   Result<std::string> TEST_GetAttribute(const std::string& key) const;
 

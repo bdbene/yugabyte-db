@@ -3162,6 +3162,30 @@ bool YBCPgYsqlMajorVersionUpgradeInProgress() {
   return yb_major_version_upgrade_compatibility > 0 || !yb_upgrade_to_pg15_completed;
 }
 
+void YBCPgUpdateYsqlWalSenderBatchProcessingTime(const char *stream_id, uint64_t time_micros) {
+  pgapi->UpdateYsqlWalSenderBatchProcessingTime(std::string(stream_id), time_micros);
+}
+
+void YBCPgUpdateYsqlWalSenderYbDecodeTime(const char *stream_id, uint64_t time_micros) {
+  pgapi->UpdateYsqlWalSenderYbDecodeTime(std::string(stream_id), time_micros);
+}
+
+void YBCPgUpdateYsqlWalSenderReorderBufferTime(const char *stream_id, uint64_t time_micros) {
+  pgapi->UpdateYsqlWalSenderReorderBufferTime(std::string(stream_id), time_micros);
+}
+
+void YBCPgUpdateYsqlWalSenderSocketTime(const char *stream_id, uint64_t time_micros) {
+  pgapi->UpdateYsqlWalSenderSocketTime(std::string(stream_id), time_micros);
+}
+
+void YBCPgUpdateYsqlWalSenderBatchSize(const char *stream_id, uint32_t batch_size) {
+  pgapi->UpdateYsqlWalSenderBatchSize(std::string(stream_id), batch_size);
+}
+
+void YBCPgUpdateYsqlWalSenderLastBatchTimestamp(const char *stream_id, uint64_t timestamp_micros) {
+  pgapi->UpdateYsqlWalSenderLastBatchTimestamp(std::string(stream_id), timestamp_micros);
+}
+
 } // extern "C"
 
 } // namespace yb::pggate

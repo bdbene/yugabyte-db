@@ -1452,6 +1452,45 @@ class PgClient::Impl : public BigDataFetcher {
     return resp.last_minute();
   }
 
+  // YSQL Virtual WAL performance metrics update methods
+  void UpdateYsqlWalSenderBatchProcessingTime(const std::string& stream_id, uint64_t time_micros) {
+    // TODO: Implement method to get CDC SDK tablet metrics and update the histogram
+    // For now, we'll log the metrics for debugging
+    VLOG(2) << "UpdateYsqlWalSenderBatchProcessingTime: stream_id=" << stream_id
+            << ", time_micros=" << time_micros;
+  }
+
+  void UpdateYsqlWalSenderYbDecodeTime(const std::string& stream_id, uint64_t time_micros) {
+    VLOG(2) << "UpdateYsqlWalSenderYbDecodeTime: stream_id=" << stream_id
+            << ", time_micros=" << time_micros;
+  }
+
+  void UpdateYsqlWalSenderReorderBufferTime(const std::string& stream_id, uint64_t time_micros) {
+    VLOG(2) << "UpdateYsqlWalSenderReorderBufferTime: stream_id=" << stream_id
+            << ", time_micros=" << time_micros;
+  }
+
+  void UpdateYsqlWalSenderSocketTime(const std::string& stream_id, uint64_t time_micros) {
+    VLOG(2) << "UpdateYsqlWalSenderSocketTime: stream_id=" << stream_id
+            << ", time_micros=" << time_micros;
+  }
+
+  void UpdateYsqlWalSenderBatchSize(const std::string& stream_id, uint32_t batch_size) {
+    VLOG(2) << "UpdateYsqlWalSenderBatchSize: stream_id=" << stream_id
+            << ", batch_size=" << batch_size;
+  }
+
+  void UpdateYsqlWalSenderLastBatchTimestamp(const std::string& stream_id, uint64_t timestamp_micros) {
+    VLOG(2) << "UpdateYsqlWalSenderLastBatchTimestamp: stream_id=" << stream_id
+            << ", timestamp_micros=" << timestamp_micros;
+  }
+
+ private:
+  std::string LogPrefix() const {
+    return Format("Session id $0: ", session_id_);
+  }
+
+  template <typename T = void>
  private:
   std::string LogPrefix() const {
     return Format("Session id $0: ", session_id_);
@@ -1946,6 +1985,30 @@ PerformResult Get(PerformResultFuture* future) {
   return std::visit([](auto& future) {
     return future.get();
   }, *future);
+}
+
+void PgClient::UpdateYsqlWalSenderBatchProcessingTime(const std::string& stream_id, uint64_t time_micros) {
+  impl_->UpdateYsqlWalSenderBatchProcessingTime(stream_id, time_micros);
+}
+
+void PgClient::UpdateYsqlWalSenderYbDecodeTime(const std::string& stream_id, uint64_t time_micros) {
+  impl_->UpdateYsqlWalSenderYbDecodeTime(stream_id, time_micros);
+}
+
+void PgClient::UpdateYsqlWalSenderReorderBufferTime(const std::string& stream_id, uint64_t time_micros) {
+  impl_->UpdateYsqlWalSenderReorderBufferTime(stream_id, time_micros);
+}
+
+void PgClient::UpdateYsqlWalSenderSocketTime(const std::string& stream_id, uint64_t time_micros) {
+  impl_->UpdateYsqlWalSenderSocketTime(stream_id, time_micros);
+}
+
+void PgClient::UpdateYsqlWalSenderBatchSize(const std::string& stream_id, uint32_t batch_size) {
+  impl_->UpdateYsqlWalSenderBatchSize(stream_id, batch_size);
+}
+
+void PgClient::UpdateYsqlWalSenderLastBatchTimestamp(const std::string& stream_id, uint64_t timestamp_micros) {
+  impl_->UpdateYsqlWalSenderLastBatchTimestamp(stream_id, timestamp_micros);
 }
 
 }  // namespace yb::pggate
